@@ -2,28 +2,26 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.ArrayList;
 import java.time.format.DateTimeFormatter;
-import java.text.DecimalFormat;
-import java.text.DecimalFormatSymbols;
-import java.util.Locale;
+import java.util.Collections;
 
 public class ContaBancaria {
-    private String nome;
-    private int numeroConta;
+    private String titular;
+    private String numeroConta;
     private BigDecimal saldo;
     private List<Transacao> historico;
 
-    public ContaBancaria(String nome, int numeroConta) {
-        this.nome = nome;
+    public ContaBancaria(String titular, String numeroConta) {
+        this.titular = titular;
         this.numeroConta = numeroConta;
         this.saldo = BigDecimal.ZERO;
         this.historico = new ArrayList<>();
     }
 
-    public String getNome() {
-        return this.nome;
+    public String getTitular() {
+        return this.titular;
     }
 
-    public int getNumeroConta() {
+    public String getNumeroConta() {
         return this.numeroConta;
     }
 
@@ -31,12 +29,33 @@ public class ContaBancaria {
         return this.saldo;
     }
 
-    public void setNome(String nome) {
-        this.nome = nome;
+    public void setTitular(String titular) {
+        if (titular != null) {
+            this.titular = titular;
+        }
     }
 
     public List<Transacao> getHistorico() {
-        return this.historico;
+        return Collections.unmodifiableList(this.historico);
+    }
+
+    public void consultarHistorico() {
+        System.out.println("=== Histórico da Conta: " + this.numeroConta + " ===");
+        if (this.historico.isEmpty()) {
+            System.out.println("Nenhuma transação registrada.");
+        }
+        DateTimeFormatter formatador = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+
+        for (Transacao tran : this.historico) {
+            String Data = tran.getdataHora().format(formatador);
+
+            System.out.println(
+                    Data + " | " +
+                            tran.getTipo() + " | " +
+                            "Origem: " + tran.getOrigem() + " -> " +
+                            "Destino: " + tran.getDestino() + " -> " +
+                            "Valor: R$ " + tran.getValor());
+        }
     }
 
     public void depositar(BigDecimal valor) {
@@ -63,12 +82,17 @@ public class ContaBancaria {
     }
 
     public void transferir(BigDecimal valor, ContaBancaria destinatario) {
-        if (this == destinatario && this.numeroConta == destinatario.getNumeroConta()) {
-            System.out.println(" Não foi possível realizar essa transferência. ");
+        if (this == destinatario) {
+            System.out.println(" Não é possível transferir para a propria conta. ");
+            return;
+        }
+        if (destinatario == null) {
+            System.out.println(" Não é possível transferir para ninguem. ");
+            return;
         } else if (valor != null && valor.compareTo(BigDecimal.ZERO) > 0 && this.saldo.compareTo(valor) >= 0
                 && destinatario != null) {
             this.saldo = this.saldo.subtract(valor);
-            destinatario.depositar(valor);
+            destinatario.saldo = destinatario.saldo.add(valor);
             String origemStr = String.valueOf(this.numeroConta);
             String destinoStr = String.valueOf(destinatario.getNumeroConta());
             Transacao transacao = new Transacao("TRANSFERENCIA", origemStr, destinoStr, valor);
