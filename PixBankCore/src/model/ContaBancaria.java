@@ -9,12 +9,24 @@ public class ContaBancaria {
     private String numeroConta;
     private BigDecimal saldo;
     private List<Transacao> historico;
+    private static int totalContas = 0;
+    private static int totalTransferencias = 0;
 
     public ContaBancaria(String titular, String numeroConta) {
+        ContaBancaria.totalContas++;
         this.titular = titular;
         this.numeroConta = numeroConta;
         this.saldo = BigDecimal.ZERO;
         this.historico = new ArrayList<>();
+
+    }
+
+    public static int getTotalContas() {
+        return ContaBancaria.totalContas;
+    }
+
+    public static int getTotalTransferencias() {
+        return ContaBancaria.totalTransferencias;
     }
 
     public String getTitular() {
@@ -99,6 +111,7 @@ public class ContaBancaria {
 
             this.historico.add(transacao);
             destinatario.historico.add(transacao);
+            ContaBancaria.totalTransferencias++;
             System.out.println(" Sua transferência no valor de R$ " + valor + "foi realizada. ");
         } else {
             System.out.println(" Não foi possível realizar sua transferência ");

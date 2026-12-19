@@ -1,14 +1,18 @@
+import java.math.BigDecimal;
+
 public class Main {
     public static void main(String[] args) {
-        ContaBancaria conta1 = new ContaBancaria("kayo", 13278912);
+        ContaBancaria conta3 = new ContaBancaria("João", "001");
+        ContaBancaria conta2 = new ContaBancaria("Maria", "002");
+        ContaBancaria conta1 = new ContaBancaria("Pedro", "003");
 
-        System.out.println("Titular: " + conta1.getNome());
-        System.out.println("Conta: " + conta1.getNumeroConta());
-        System.out.println("Saldo: R$ " + conta1.getSaldo());
+        conta1.depositar(new BigDecimal(2000));
 
-        conta1.setNome("kayo julian");
+        conta1.transferir(new BigDecimal(1020), conta2);
 
-        System.out.println("Nome novo: " + conta1.getNome());
-
+        conta2.transferir(new BigDecimal(100), conta3);
+        
+        System.out.println("Contas: " + ContaBancaria.getTotalContas());
+        System.out.println("Transferências: " + ContaBancaria.getTotalTransferencias());
     }
 };
